@@ -1161,6 +1161,13 @@ TritonServerParameters::BuildTritonServerOptions()
               loptions, TRITONSERVER_LOG_ISO8601),
           "setting log format");
       break;
+    case triton::common::Logger::Format::kJSON:
+      THROW_IF_ERR(
+          ParseException,
+          TRITONSERVER_ServerOptionsSetLogFormat(
+              loptions, TRITONSERVER_LOG_JSON),
+          "setting log format");
+      break;
   }
 #endif  // TRITON_ENABLE_LOGGING
 
@@ -1345,6 +1352,8 @@ TritonParser::Parse(int argc, char** argv)
             lparams.log_format_ = triton::common::Logger::Format::kDEFAULT;
           } else if (format_str == "ISO8601") {
             lparams.log_format_ = triton::common::Logger::Format::kISO8601;
+          } else if (format_str == "JSON") {
+            lparams.log_format_ = triton::common::Logger::Format::kJSON;
           } else {
             throw ParseException("invalid argument for --log-format");
           }
@@ -1645,9 +1654,10 @@ TritonParser::Parse(int argc, char** argv)
           triton::server::TraceConfig& tc =
               lparams
                   .trace_config_map_[std::get<0>(trace_config_setting).c_str()];
-          tc.push_back(std::make_pair(
-              std::get<1>(trace_config_setting).c_str(),
-              std::get<2>(trace_config_setting).c_str()));
+          tc.push_back(
+              std::make_pair(
+                  std::get<1>(trace_config_setting).c_str(),
+                  std::get<2>(trace_config_setting).c_str()));
           break;
         }
 #endif  // TRITON_ENABLE_TRACING
@@ -2344,17 +2354,21 @@ TritonParser::ProcessOpenTelemetryBatchSpanProcessorArgs(
   // parameters, specified by environment variables
   auto env_bsp_max_queue_size = triton::server::GetEnvironmentVariableOrDefault(
       "OTEL_BSP_MAX_QUEUE_SIZE", "2048");
-  otel_bsp_default_settings.insert(std::make_pair(
-      std::string("bsp_max_queue_size"), env_bsp_max_queue_size));
+  otel_bsp_default_settings.insert(
+      std::make_pair(
+          std::string("bsp_max_queue_size"), env_bsp_max_queue_size));
   auto env_bsp_schedule_delay = triton::server::GetEnvironmentVariableOrDefault(
       "OTEL_BSP_SCHEDULE_DELAY", "5000");
-  otel_bsp_default_settings.insert(std::make_pair(
-      std::string("bsp_schedule_delay"), env_bsp_schedule_delay));
+  otel_bsp_default_settings.insert(
+      std::make_pair(
+          std::string("bsp_schedule_delay"), env_bsp_schedule_delay));
   auto env_bsp_max_export_batch_size =
       triton::server::GetEnvironmentVariableOrDefault(
           "OTEL_BSP_MAX_EXPORT_BATCH_SIZE", "512");
-  otel_bsp_default_settings.insert(std::make_pair(
-      std::string("bsp_max_export_batch_size"), env_bsp_max_export_batch_size));
+  otel_bsp_default_settings.insert(
+      std::make_pair(
+          std::string("bsp_max_export_batch_size"),
+          env_bsp_max_export_batch_size));
 
   // Process cmd args and convert string arguments to integers.
   // Throw a ParseException for invalid arguments
@@ -2425,4 +2439,4 @@ TritonParser::PostProcessTraceArgs(
 }
 
 #endif  // TRITON_ENABLE_TRACING
-}}      // namespace triton::server
+}}  // namespace triton::server

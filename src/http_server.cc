@@ -1839,8 +1839,9 @@ HTTPAPIServer::HandleTrace(evhtp_request_t* req, const std::string& model_name)
               req,
               TRITONSERVER_ErrorNew(
                   TRITONSERVER_ERROR_INVALID_ARG,
-                  (std::string("Unable to parse 'trace_rate', value is out of "
-                               "range [ ") +
+                  (std::string(
+                       "Unable to parse 'trace_rate', value is out of "
+                       "range [ ") +
                    std::to_string(std::numeric_limits<std::uint32_t>::min()) +
                    ", " +
                    std::to_string(std::numeric_limits<std::uint32_t>::max()) +
@@ -1882,8 +1883,9 @@ HTTPAPIServer::HandleTrace(evhtp_request_t* req, const std::string& model_name)
               req,
               TRITONSERVER_ErrorNew(
                   TRITONSERVER_ERROR_INVALID_ARG,
-                  (std::string("Unable to parse 'trace_count', value is out of "
-                               "range [ ") +
+                  (std::string(
+                       "Unable to parse 'trace_count', value is out of "
+                       "range [ ") +
                    std::to_string(TraceManager::MIN_TRACE_COUNT_VALUE) + ", " +
                    std::to_string(std::numeric_limits<std::int32_t>::max()) +
                    " ], got: " + count_str)
@@ -2071,6 +2073,8 @@ HTTPAPIServer::HandleLogging(evhtp_request_t* req)
             triton::common::Logger::Format::kDEFAULT;
         if (log_format_parse == "ISO8601") {
           log_format_final = triton::common::Logger::Format::kISO8601;
+        } else if (log_format_parse == "JSON") {
+          log_format_final = triton::common::Logger::Format::kJSON;
         } else if (log_format_parse != "default") {
           // Returns from function
           RETURN_AND_RESPOND_IF_ERR(
@@ -2089,6 +2093,10 @@ HTTPAPIServer::HandleLogging(evhtp_request_t* req)
           case triton::common::Logger::Format::kISO8601:
             TRITONSERVER_ServerOptionsSetLogFormat(
                 nullptr, TRITONSERVER_LOG_ISO8601);
+            break;
+          case triton::common::Logger::Format::kJSON:
+            TRITONSERVER_ServerOptionsSetLogFormat(
+                nullptr, TRITONSERVER_LOG_JSON);
             break;
         }
       }
@@ -3219,8 +3227,9 @@ HTTPAPIServer::DecompressBuffer(
     case DataCompressor::Type::DEFLATE:
     case DataCompressor::Type::GZIP: {
       *decompressed_buffer = evbuffer_new();
-      RETURN_IF_ERR(DataCompressor::DecompressData(
-          compression_type, req->buffer_in, *decompressed_buffer));
+      RETURN_IF_ERR(
+          DataCompressor::DecompressData(
+              compression_type, req->buffer_in, *decompressed_buffer));
       break;
     }
     case DataCompressor::Type::UNKNOWN: {
@@ -3567,8 +3576,9 @@ HTTPAPIServer::GenerateRequestClass::ExactMappingInput(
     if (!generate_request.Find(name.c_str(), &tensor_data)) {
       return TRITONSERVER_ErrorNew(
           TRITONSERVER_ERROR_INVALID_ARG,
-          (std::string("unexpected key not found in generate request, "
-                       "expecting key '") +
+          (std::string(
+               "unexpected key not found in generate request, "
+               "expecting key '") +
            name + "'")
               .c_str());
     }

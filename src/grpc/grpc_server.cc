@@ -1482,7 +1482,8 @@ CommonHandler::RegisterLogging()
         if (it != request.settings().end()) {
           err = TRITONSERVER_ErrorNew(
               TRITONSERVER_ERROR_UNSUPPORTED,
-              "log file location can not be updated through network protocol");
+              "log file location can not be updated through network "
+              "protocol");
           GOTO_IF_ERR(err, earlyexit);
         }
       }
@@ -1585,6 +1586,8 @@ CommonHandler::RegisterLogging()
                 triton::common::Logger::Format::kDEFAULT;
             if (log_format_parse == "ISO8601") {
               log_format_final = triton::common::Logger::Format::kISO8601;
+            } else if (log_format_parse == "JSON") {
+              log_format_final = triton::common::Logger::Format::kJSON;
             } else if (log_format_parse != "default") {
               err = TRITONSERVER_ErrorNew(
                   TRITONSERVER_ERROR_INVALID_ARG,
@@ -1601,6 +1604,10 @@ CommonHandler::RegisterLogging()
               case triton::common::Logger::Format::kISO8601:
                 TRITONSERVER_ServerOptionsSetLogFormat(
                     nullptr, TRITONSERVER_LOG_ISO8601);
+                break;
+              case triton::common::Logger::Format::kJSON:
+                TRITONSERVER_ServerOptionsSetLogFormat(
+                    nullptr, TRITONSERVER_LOG_JSON);
                 break;
             }
           }
